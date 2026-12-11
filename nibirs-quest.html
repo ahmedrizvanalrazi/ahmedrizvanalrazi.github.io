@@ -2,16 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Nibir's Quest 2D: Road to Yunus Centre</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   html, body {
-    width: 100%; height: 100%;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     background: #0b0e16;
     color: #f4efe0;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -19,17 +25,21 @@
   #stage {
     position: relative;
     width: min(100vw, 177.78vh);
+    width: min(100vw, 177.78dvh);
     height: min(100vh, 56.25vw);
+    height: min(100dvh, 56.25vw);
     background: #0d121d;
     border: 3px solid #2e384d;
     box-shadow: 0 12px 48px rgba(0, 0, 0, 0.85);
     overflow: hidden;
+    touch-action: none;
   }
   #game {
     width: 100%;
     height: 100%;
     display: block;
     cursor: crosshair;
+    touch-action: none;
   }
 
   #ref-modal {
@@ -40,6 +50,8 @@
     z-index: 50;
     padding: 20px;
     overflow-y: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
     align-items: center;
     justify-content: center;
     flex-direction: column;
@@ -79,11 +91,177 @@
   }
   .ref-card img { width: 100%; height: auto; display: block; border-radius: 3px; }
   .ref-card p { margin-top: 6px; font-size: 13px; color: #cbd5e1; }
+
+  #touch-ui {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    touch-action: none;
+  }
+  body.touch-active #touch-ui { display: block; }
+
+  #touch-topbar {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .t-pill {
+    background: rgba(15, 22, 36, 0.86);
+    color: #ffd97d;
+    border: 2px solid #475569;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .t-pill:active, .t-pill.on {
+    border-color: #7dff9e;
+    color: #7dff9e;
+    background: rgba(30, 48, 72, 0.95);
+  }
+
+  #joy-zone {
+    position: absolute;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 134px;
+    height: 134px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #joy-base {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(15, 22, 36, 0.56);
+    border: 2.5px solid rgba(212, 168, 79, 0.68);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+    position: relative;
+  }
+  #joy-knob {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffe69e, #d4a84f);
+    border: 2px solid #fff7dc;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  #action-pad {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .t-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .t-btn {
+    min-width: 72px;
+    height: 62px;
+    padding: 0 14px;
+    border-radius: 16px;
+    border: 2.5px solid #94a3b8;
+    background: rgba(15, 22, 36, 0.78);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    touch-action: none;
+    pointer-events: auto;
+  }
+  .t-btn.primary {
+    min-width: 82px;
+    height: 74px;
+    border-radius: 50%;
+    border-color: #ffd97d;
+    background: rgba(34, 48, 76, 0.86);
+    color: #ffd97d;
+  }
+  .t-btn.dash {
+    border-color: #38bdf8;
+    color: #7dd3fc;
+  }
+  .t-btn.ready {
+    border-color: #7dff9e;
+    color: #7dff9e;
+    background: rgba(24, 78, 52, 0.92);
+    box-shadow: 0 0 18px rgba(125, 255, 158, 0.45);
+  }
+  .t-btn.active-wpn {
+    border-color: #ffd97d;
+    background: rgba(44, 68, 102, 0.92);
+    color: #ffd97d;
+  }
+  .t-btn:active { transform: scale(0.94); }
+
+  @media (max-width: 720px) {
+    .ref-grid { grid-template-columns: 1fr; }
+    .ref-header h2 { font-size: 14px; }
+    #touch-topbar { gap: 5px; }
+    .t-pill { padding: 6px 9px; font-size: 11px; }
+    #joy-zone { width: 108px; height: 108px; }
+    #joy-knob { width: 44px; height: 44px; }
+    #action-pad { gap: 8px; }
+    .t-btn { min-width: 58px; height: 52px; padding: 0 10px; font-size: 11px; }
+    .t-btn.primary { min-width: 68px; height: 64px; }
+  }
+  @media (max-height: 460px) {
+    #touch-topbar { top: max(6px, env(safe-area-inset-top)); gap: 6px; }
+    .t-pill { padding: 4px 8px; font-size: 11px; }
+    #joy-zone { width: 108px; height: 108px; }
+    #joy-knob { width: 44px; height: 44px; }
+    .t-btn { min-width: 60px; height: 48px; padding: 0 10px; font-size: 11px; }
+    .t-btn.primary { min-width: 66px; height: 60px; }
+  }
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="game" width="1280" height="720"></canvas>
+</div>
+
+<div id="touch-ui" aria-hidden="true">
+  <div id="touch-topbar">
+    <button type="button" class="t-pill" id="btn-t-mute">AUDIO</button>
+    <button type="button" class="t-pill" id="btn-t-ref">REF</button>
+    <button type="button" class="t-pill" id="btn-t-pause">PAUSE</button>
+  </div>
+  <div id="joy-zone">
+    <div id="joy-base"><div id="joy-knob"></div></div>
+  </div>
+  <div id="action-pad">
+    <div class="t-col">
+      <button type="button" class="t-btn dash" id="btn-t-dash">DASH</button>
+      <button type="button" class="t-btn" id="btn-t-stapler" style="display:none;">STAPLER</button>
+    </div>
+    <button type="button" class="t-btn primary" id="btn-t-main">USE</button>
+  </div>
 </div>
 
 <div id="ref-modal">
@@ -169,12 +347,25 @@
   const sfx = {
     ac: null,
     muted: false,
+    unlocked: false,
     init() {
       if (!this.ac) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) this.ac = new AC();
       }
-      if (this.ac && this.ac.state === 'suspended') this.ac.resume();
+      if (this.ac && this.ac.state === 'suspended') {
+        this.ac.resume().catch(() => {});
+      }
+      if (this.ac && !this.unlocked) {
+        try {
+          const b = this.ac.createBuffer(1, 1, 22050);
+          const s = this.ac.createBufferSource();
+          s.buffer = b;
+          s.connect(this.ac.destination);
+          s.start(0);
+          this.unlocked = true;
+        } catch (_) {}
+      }
       if (this.ac && typeof bgm !== 'undefined') bgm.ensureInit();
     },
     tone(freq, dur, type = 'triangle', vol = 0.08, slide = 0) {
@@ -701,6 +892,10 @@
   // =========================================================================
   const keys = {};
   const mouse = { x: W / 2, y: H / 2 };
+  const touchMove = { x: 0, y: 0 };
+  let isTouchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  if (isTouchMode) document.body.classList.add('touch-active');
+  let lastTouchTapTime = 0;
   const state = {
     mode: 'title',
     level: 1,
@@ -1290,12 +1485,12 @@
   function startDash() {
     const p = state.player;
     if (p.dashCd > 0 || p.dashTimer > 0 || state.dialogue || state.cutscene) return;
-    let dx = 0, dy = 0;
+    let dx = touchMove.x, dy = touchMove.y;
     if (keys.KeyA || keys.ArrowLeft) dx -= 1;
     if (keys.KeyD || keys.ArrowRight) dx += 1;
     if (keys.KeyW || keys.ArrowUp) dy -= 1;
     if (keys.KeyS || keys.ArrowDown) dy += 1;
-    if (dx === 0 && dy === 0) { dx = p.facing; dy = 0; }
+    if (Math.hypot(dx, dy) < 0.12) { dx = p.facing; dy = 0; }
     const l = Math.hypot(dx, dy) || 1;
     p.dashDx = dx / l; p.dashDy = dy / l;
     p.dashTimer = 0.19;
@@ -1389,13 +1584,14 @@
       p.speedRatio = 1.4;
       p.afterimages.push({ x: p.x, y: p.y, facing: p.facing, key: getNibirSpriteKey(p), life: 0.20 });
     } else {
-      let mx = 0, my = 0;
+      let mx = touchMove.x, my = touchMove.y;
       if (keys.KeyA || keys.ArrowLeft) mx -= 1;
       if (keys.KeyD || keys.ArrowRight) mx += 1;
       if (keys.KeyW || keys.ArrowUp) my -= 1;
       if (keys.KeyS || keys.ArrowDown) my += 1;
-      if (mx !== 0 || my !== 0) {
-        const l = Math.hypot(mx, my); mx /= l; my /= l;
+      const ml = Math.hypot(mx, my);
+      if (ml > 0.05) {
+        if (ml > 1) { mx /= ml; my /= ml; }
         const spdX = p.chaiTimer > 0 ? 315 : 240;
         const spdY = p.chaiTimer > 0 ? 225 : 175;
         nx += mx * spdX * dt;
@@ -2408,8 +2604,13 @@
 
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '16px sans-serif';
-      ctx.fillText('WASD / Arrows: Move   |   Mouse Aim + Click: Thesis Baton / Stapler Shooter   |   SPACE: Dodge Dash (or Talk)', W / 2, H - 134);
-      ctx.fillText('E: Interact / Advance Dialogue   |   [1] / [2] / Right-Click: Swap Weapons   |   R: View Reference Art', W / 2, H - 106);
+      if (isTouchMode) {
+        ctx.fillText('Left Joystick: Move   |   Tap Enemies / Action Buttons: Attack & Interact   |   Dash: Dodge', W / 2, H - 134);
+        ctx.fillText('Tap Dialogue to Advance   |   Top-Right Buttons: Audio, Reference Art & Pause', W / 2, H - 106);
+      } else {
+        ctx.fillText('WASD / Arrows: Move   |   Mouse Aim + Click: Thesis Baton / Stapler Shooter   |   SPACE: Dodge Dash (or Talk)', W / 2, H - 134);
+        ctx.fillText('E: Interact / Advance Dialogue   |   [1] / [2] / Right-Click: Swap Weapons   |   R: View Reference Art', W / 2, H - 106);
+      }
 
       const pulse = ((performance.now() / 450) | 0) % 2 === 0;
       ctx.fillStyle = pulse ? '#2f855a' : '#276749';
@@ -2422,7 +2623,7 @@
       ctx.strokeStyle = '#ffd97d';
       ctx.beginPath(); ctx.roundRect(W / 2 + 40, H - 76, 240, 48, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffd97d';
-      ctx.fillText('REFERENCE ART [R]', W / 2 + 160, H - 45);
+      ctx.fillText(isTouchMode ? 'REFERENCE ART' : 'REFERENCE ART [R]', W / 2 + 160, H - 45);
       ctx.textAlign = 'left';
       return;
     }
@@ -2447,21 +2648,21 @@
         ctx.fillStyle = '#2f855a'; ctx.strokeStyle = '#7dff9e'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(W / 2 - 220, H - 84, 205, 52, 8); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('REPLAY [ENTER]', W / 2 - 118, H - 51);
+        ctx.fillText(isTouchMode ? 'PLAY AGAIN' : 'REPLAY [ENTER]', W / 2 - 118, H - 51);
 
         ctx.fillStyle = '#25324d'; ctx.strokeStyle = '#ffd97d';
         ctx.beginPath(); ctx.roundRect(W / 2 + 15, H - 84, 205, 52, 8); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ffd97d';
-        ctx.fillText('REF ART [R]', W / 2 + 118, H - 51);
+        ctx.fillText(isTouchMode ? 'REF ART' : 'REF ART [R]', W / 2 + 118, H - 51);
         ctx.textAlign = 'left';
       }
       return;
     }
 
-    // Gameplay HUD (sized to cleanly cover baked reference HUDs)
+    // Gameplay HUD (sized to cleanly cover baked reference HUDs; moves to top-left in Lvl 1 on touch so joystick is clear)
     const p = state.player;
-    const hudY = state.level === 1 ? H - 122 : 10;
-    const hudH = state.level === 1 ? 112 : 104;
+    const hudY = state.level === 1 ? (isTouchMode ? 112 : H - 122) : 10;
+    const hudH = (state.level === 1 && !isTouchMode) ? 112 : 104;
     ctx.fillStyle = 'rgba(15, 20, 32, 0.94)';
     ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(12, hudY, 312, hudH, 6); ctx.fill(); ctx.stroke();
@@ -2504,17 +2705,28 @@
       }
     }
 
-    // Score & Quick Keys + Adaptive BGM Readout (top-right)
-    ctx.fillStyle = 'rgba(15, 20, 32, 0.90)';
-    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(W - 255, 16, 238, 80, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffd97d'; ctx.font = 'bold 17px sans-serif';
-    ctx.fillText(`SCORE: ${state.score}`, W - 240, 40);
-    ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
-    ctx.fillText('[R] Ref Art  [M] Mute  [ESC] Pause', W - 240, 60);
-    ctx.fillStyle = sfx.muted ? '#f87171' : '#7dd3fc';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(sfx.muted ? '♪ AUDIO MUTED [M]' : `♪ ${bgm.label}`, W - 240, 82);
+    // Score & Quick Keys + Adaptive BGM Readout (top-right; shifted cleanly below touch topbar on mobile)
+    if (isTouchMode) {
+      ctx.fillStyle = 'rgba(15, 20, 32, 0.90)';
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(W - 228, 82, 212, 52, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd97d'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`SCORE: ${state.score}`, W - 214, 104);
+      ctx.fillStyle = sfx.muted ? '#f87171' : '#7dd3fc';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(sfx.muted ? '♪ AUDIO MUTED' : `♪ ${bgm.label}`, W - 214, 123);
+    } else {
+      ctx.fillStyle = 'rgba(15, 20, 32, 0.90)';
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(W - 255, 16, 238, 80, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd97d'; ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(`SCORE: ${state.score}`, W - 240, 40);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+      ctx.fillText('[R] Ref Art  [M] Mute  [ESC] Pause', W - 240, 60);
+      ctx.fillStyle = sfx.muted ? '#f87171' : '#7dd3fc';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(sfx.muted ? '♪ AUDIO MUTED [M]' : `♪ ${bgm.label}`, W - 240, 82);
+    }
 
     // Boss Health Bar
     if (state.boss && !state.bossDefeated) {
@@ -2584,7 +2796,7 @@
       ctx.fillStyle = '#ffd97d'; ctx.font = 'bold 34px sans-serif';
       ctx.fillText('PAUSED', W / 2, H / 2 - 14);
       ctx.fillStyle = '#e2e8f0'; ctx.font = '18px sans-serif';
-      ctx.fillText('Press [ESC] to Resume or [R] for Reference Art', W / 2, H / 2 + 24);
+      ctx.fillText(isTouchMode ? 'Tap Screen or Pause to Resume' : 'Press [ESC] to Resume or [R] for Reference Art', W / 2, H / 2 + 24);
       ctx.textAlign = 'left';
     }
   }
@@ -2645,30 +2857,289 @@
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  canvas.addEventListener('mousedown', (e) => {
-    sfx.init();
+  function canvasCoordsFromClient(cx, cy) {
     const r = canvas.getBoundingClientRect();
-    mouse.x = ((e.clientX - r.left) / r.width) * W;
-    mouse.y = ((e.clientY - r.top) / r.height) * H;
+    return {
+      x: ((cx - r.left) / r.width) * W,
+      y: ((cy - r.top) / r.height) * H
+    };
+  }
 
+  function handleCanvasTap(px, py, button = 0) {
+    mouse.x = px;
+    mouse.y = py;
     if (state.mode === 'title') {
-      if (mouse.x >= W / 2 + 40 && mouse.x <= W / 2 + 280 && mouse.y >= H - 76 && mouse.y <= H - 28) toggleRefModal(true);
+      if (px >= W / 2 + 40 && px <= W / 2 + 280 && py >= H - 76 && py <= H - 28) toggleRefModal(true);
       else initLevel1();
       return;
     }
     if (state.mode === 'ending') {
       if (state.dialogue) { advanceDialogue(); return; }
-      if (mouse.x >= W / 2 - 220 && mouse.x <= W / 2 - 15 && mouse.y >= H - 84 && mouse.y <= H - 32) {
+      if (px >= W / 2 - 220 && px <= W / 2 - 15 && py >= H - 84 && py <= H - 32) {
         state.score = 0; initLevel1();
-      } else if (mouse.x >= W / 2 + 15 && mouse.x <= W / 2 + 220 && mouse.y >= H - 84 && mouse.y <= H - 32) {
+      } else if (px >= W / 2 + 15 && px <= W / 2 + 220 && py >= H - 84 && py <= H - 32) {
         toggleRefModal(true);
       }
       return;
     }
+    if (state.paused) {
+      state.paused = false;
+      return;
+    }
     if (state.dialogue) { advanceDialogue(); return; }
-    if (e.button === 2) fireAttack(1 - state.weapon);
-    else if (e.button === 0) fireAttack(null);
+    if (state.level === 2 && px >= 12 && px <= 164 && py >= 120 && py <= 154) {
+      state.weapon = 0; showBanner('EQUIPPED: THESIS BATON (MELEE)', 1.2); return;
+    }
+    if (state.level === 2 && px >= 174 && px <= 326 && py >= 120 && py <= 154) {
+      state.weapon = 1; showBanner('EQUIPPED: STAPLER SHOOTER (RANGED)', 1.2); return;
+    }
+    if (button === 2) fireAttack(1 - state.weapon);
+    else if (button === 0) fireAttack(null);
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (performance.now() - lastTouchTapTime < 500) return;
+    sfx.init();
+    const pt = canvasCoordsFromClient(e.clientX, e.clientY);
+    handleCanvasTap(pt.x, pt.y, e.button);
   });
+
+  // ---- ANDROID & iOS MULTI-TOUCH CONTROLS ----
+  const touchEls = {
+    ui: document.getElementById('touch-ui'),
+    topbar: document.getElementById('touch-topbar'),
+    joyZone: document.getElementById('joy-zone'),
+    joyKnob: document.getElementById('joy-knob'),
+    actionPad: document.getElementById('action-pad'),
+    btnMute: document.getElementById('btn-t-mute'),
+    btnRef: document.getElementById('btn-t-ref'),
+    btnPause: document.getElementById('btn-t-pause'),
+    btnDash: document.getElementById('btn-t-dash'),
+    btnStapler: document.getElementById('btn-t-stapler'),
+    btnMain: document.getElementById('btn-t-main')
+  };
+
+  function enableTouchMode() {
+    if (!isTouchMode) {
+      isTouchMode = true;
+      document.body.classList.add('touch-active');
+    }
+  }
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    lastTouchTapTime = performance.now();
+    enableTouchMode();
+    sfx.init();
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const pt = canvasCoordsFromClient(t.clientX, t.clientY);
+    handleCanvasTap(pt.x, pt.y, 0);
+  }, { passive: false });
+
+  function aimAtNearestTarget() {
+    const p = state.player;
+    let best = null;
+    let bestD = Infinity;
+    for (const e of state.enemies) {
+      if (e.defeated) continue;
+      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d < bestD) { bestD = d; best = { x: e.x, y: e.y - 44 }; }
+    }
+    if (state.boss && !state.bossDefeated) {
+      const d = Math.hypot(state.boss.x - p.x, state.boss.y - p.y);
+      if (d < bestD) { bestD = d; best = { x: state.boss.x, y: state.boss.y - 72 }; }
+    }
+    if (best) {
+      mouse.x = best.x;
+      mouse.y = best.y;
+    } else {
+      mouse.x = p.x + p.facing * 140;
+      mouse.y = p.y - 44;
+    }
+  }
+
+  let joyTouchId = null;
+  function updateJoystickFromPoint(clientX, clientY) {
+    const rect = touchEls.joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR && dist > 0) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    touchEls.joyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+    const nx = dx / maxR;
+    const ny = dy / maxR;
+    if (Math.hypot(nx, ny) < 0.14) {
+      touchMove.x = 0; touchMove.y = 0;
+    } else {
+      touchMove.x = nx; touchMove.y = ny;
+    }
+  }
+
+  function resetJoystick() {
+    joyTouchId = null;
+    touchMove.x = 0;
+    touchMove.y = 0;
+    touchEls.joyKnob.style.transform = 'translate(-50%, -50%)';
+  }
+
+  touchEls.joyZone.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    enableTouchMode();
+    sfx.init();
+    if (joyTouchId === null && e.changedTouches.length > 0) {
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoystickFromPoint(t.clientX, t.clientY);
+    }
+  }, { passive: false });
+
+  touchEls.joyZone.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) {
+        updateJoystickFromPoint(t.clientX, t.clientY);
+        break;
+      }
+    }
+  }, { passive: false });
+
+  function onJoyEnd(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) { resetJoystick(); break; }
+    }
+  }
+  touchEls.joyZone.addEventListener('touchend', onJoyEnd, { passive: false });
+  touchEls.joyZone.addEventListener('touchcancel', onJoyEnd, { passive: false });
+  window.addEventListener('blur', resetJoystick);
+
+  function bindTouchAction(el, fn) {
+    let lastFire = 0;
+    const trigger = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = performance.now();
+      if (now - lastFire < 80) return;
+      lastFire = now;
+      enableTouchMode();
+      sfx.init();
+      fn();
+    };
+    el.addEventListener('touchstart', trigger, { passive: false });
+    el.addEventListener('mousedown', (e) => {
+      if (performance.now() - lastFire < 450) return;
+      trigger(e);
+    });
+  }
+
+  bindTouchAction(touchEls.btnMute, () => { sfx.muted = !sfx.muted; });
+  bindTouchAction(touchEls.btnRef, () => { toggleRefModal(); });
+  bindTouchAction(touchEls.btnPause, () => {
+    if (refModal.classList.contains('open')) toggleRefModal(false);
+    else if (state.mode === 'playing') state.paused = !state.paused;
+  });
+  bindTouchAction(touchEls.btnDash, () => {
+    if (state.dialogue) advanceDialogue();
+    else startDash();
+  });
+  bindTouchAction(touchEls.btnStapler, () => {
+    if (state.dialogue) { advanceDialogue(); return; }
+    state.weapon = 1;
+    aimAtNearestTarget();
+    fireAttack(1);
+  });
+  bindTouchAction(touchEls.btnMain, () => {
+    if (state.dialogue) { advanceDialogue(); return; }
+    if (state.level === 1) {
+      if (!interactPressed()) {
+        // Gentle swing/feedback if nothing nearby
+        fireAttack(0);
+      }
+    } else {
+      const p = state.player;
+      if (state.doorOpen && Math.hypot(p.x - 1145, p.y - 475) < 115) {
+        interactPressed();
+      } else {
+        state.weapon = 0;
+        aimAtNearestTarget();
+        fireAttack(0);
+      }
+    }
+  });
+
+  // Unlock WebAudio reliably on iOS Safari / Android Chrome first touch anywhere
+  window.addEventListener('touchstart', () => { enableTouchMode(); sfx.init(); }, { passive: true });
+  window.addEventListener('touchend', () => { sfx.init(); }, { passive: true });
+
+  const lastTouchUi = { showTop: null, showPad: null, showPause: null, muteLabel: '', mainLabel: '', mainReady: null, mainWpn: null, staplerVis: null, staplerWpn: null };
+  function syncTouchUI() {
+    if (!isTouchMode) return;
+    const modalOpen = refModal.classList.contains('open');
+    const showTop = !modalOpen && (state.mode === 'playing' || state.mode === 'ending');
+    const showPad = !modalOpen && state.mode === 'playing' && !state.paused && !state.dialogue && !state.cutscene;
+    const showPause = state.mode === 'playing';
+
+    if (lastTouchUi.showTop !== showTop) {
+      lastTouchUi.showTop = showTop;
+      touchEls.topbar.style.display = showTop ? 'flex' : 'none';
+    }
+    if (lastTouchUi.showPause !== showPause) {
+      lastTouchUi.showPause = showPause;
+      touchEls.btnPause.style.display = showPause ? 'inline-block' : 'none';
+    }
+    if (lastTouchUi.showPad !== showPad) {
+      lastTouchUi.showPad = showPad;
+      touchEls.joyZone.style.display = showPad ? 'block' : 'none';
+      touchEls.actionPad.style.display = showPad ? 'flex' : 'none';
+      if (!showPad) resetJoystick();
+    }
+
+    const muteLabel = sfx.muted ? 'MUTED' : 'AUDIO';
+    if (lastTouchUi.muteLabel !== muteLabel) {
+      lastTouchUi.muteLabel = muteLabel;
+      touchEls.btnMute.textContent = muteLabel;
+      touchEls.btnMute.classList.toggle('on', !sfx.muted);
+    }
+
+    if (!showPad) return;
+    const p = state.player;
+    let mainLabel = 'USE', mainReady = false, mainWpn = false, staplerVis = false, staplerWpn = false;
+
+    if (state.level === 1) {
+      const ped = state.props.find(pr => pr.type === 'pedestal');
+      if (state.doorOpen && Math.hypot(p.x - 336, p.y - 445) < 95) {
+        mainLabel = 'EXIT'; mainReady = true;
+      } else if (ped && state.puzzleSolved && !state.hasBook && Math.hypot(p.x - ped.x, p.y - ped.y) < 86) {
+        mainLabel = 'BOOK'; mainReady = true;
+      } else if (state.switches.some(sw => Math.hypot(p.x - sw.x, p.y - sw.y) < 68)) {
+        mainLabel = 'SWITCH'; mainReady = true;
+      } else if (state.npcs.some(npc => Math.hypot(p.x - npc.x, p.y - npc.y) < 88)) {
+        mainLabel = 'TALK'; mainReady = true;
+      }
+    } else {
+      staplerVis = true;
+      if (state.doorOpen && Math.hypot(p.x - 1145, p.y - 475) < 115) {
+        mainLabel = 'ENTER'; mainReady = true;
+      } else {
+        mainLabel = 'BATON';
+        mainWpn = state.weapon === 0;
+        staplerWpn = state.weapon === 1;
+      }
+    }
+
+    if (lastTouchUi.mainLabel !== mainLabel) { lastTouchUi.mainLabel = mainLabel; touchEls.btnMain.textContent = mainLabel; }
+    if (lastTouchUi.mainReady !== mainReady) { lastTouchUi.mainReady = mainReady; touchEls.btnMain.classList.toggle('ready', mainReady); }
+    if (lastTouchUi.mainWpn !== mainWpn) { lastTouchUi.mainWpn = mainWpn; touchEls.btnMain.classList.toggle('active-wpn', mainWpn); }
+    if (lastTouchUi.staplerVis !== staplerVis) { lastTouchUi.staplerVis = staplerVis; touchEls.btnStapler.style.display = staplerVis ? 'flex' : 'none'; }
+    if (lastTouchUi.staplerWpn !== staplerWpn) { lastTouchUi.staplerWpn = staplerWpn; touchEls.btnStapler.classList.toggle('active-wpn', staplerWpn); }
+  }
 
   initAmbientParticles();
   buildFallbackSprites();
@@ -2698,6 +3169,7 @@
     }
 
     bgm.update();
+    syncTouchUI();
     ctx.clearRect(0, 0, W, H);
     if (state.mode === 'title') renderTitle2D();
     else if (state.mode === 'ending') renderEnding2D();
